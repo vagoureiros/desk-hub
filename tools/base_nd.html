@@ -845,6 +845,10 @@ function renderHist(){const L=$('#hList');const l=hTab==='recent'?hist():liked()
 $('#histBtn').onclick=()=>{renderHist();$('#hist').classList.add('on');};
 $('#hClose').onclick=()=>{stopPv();$('#hist').classList.remove('on')};$('#hist').addEventListener('click',e=>{if(e.target.id==='hist'){stopPv();$('#hist').classList.remove('on')}});
 $$('#hist .tabs .chip').forEach(b=>b.onclick=()=>{hTab=b.dataset.tab;$$('#hist .tabs .chip').forEach(x=>x.classList.toggle('on',x===b));renderHist();});
+/* Space = play / pause (keyboards: Mac app, iPad keyboard, desktop browsers) */
+document.addEventListener('keydown',e=>{if(e.code!=='Space'||e.metaKey||e.ctrlKey||e.altKey)return;const t=e.target;
+  if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;e.preventDefault();if(!e.repeat)toggle();});
+document.addEventListener('keyup',e=>{if(e.code==='Space'){const t=e.target;if(!(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))))e.preventDefault();}});
 window.hub={emptyLabel,get cover(){return (meta&&meta.cover)||(cur&&cur.record&&cur.img)||''},get logo(){if(!cur||cur.record)return '';return cur.img||imgCache()[cur.streams[0]]||''},get color(){return cur?cur.c:''},trackStep,setView,isRecord:()=>!!(cur&&cur.record),get view(){return view},toggle,sync(){applySkin(skinName);applyStationLabel();if(meta.cover)tt3d.setCover(meta.cover);tt3d.setPlaying(playing);}};
 (async()=>{/* keep favourites, history, stats, alarms across sessions: mirror localStorage <-> IndexedDB, ask for persistent storage */
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}

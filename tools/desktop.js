@@ -113,6 +113,52 @@ function banner(text,btn,onClick){const b=document.createElement('div');b.id='dh
   desktop.tray.set({icon:trayIcon(),toolTip:'Play / pause',menu:[{label:'Play / pause',click:toggle},{label:'Show Desk Hub',click:()=>desktop.window.show()}]}).catch(()=>{});
   desktop.globalShortcut.register('Alt+Shift+P',toggle).catch(()=>{});
   NET.notify=t=>desktop.notification.show({body:String(t).slice(0,300)}).catch(()=>{});
+  /* ---------- App permissions panel ---------- */
+  const PERMS=[
+    ['full-access','Internet through your Mac','Radio streams, station logos, now playing and covers (runs curl).'],
+    ['menu-bar','Menu bar item','Play / pause from the Mac menu bar.'],
+    ['shortcuts','Global shortcut','⌥⇧P plays or pauses from any app.'],
+    ['notifications','Notifications','Alarms and the end of a focus timer.']];
+  const LABEL={granted:['Allowed','ok'],denied:['Not allowed','no'],prompt:['Not asked yet','wait'],unavailable:['Not available','off']};
+  const st=document.createElement('style');st.textContent=`
+#dhPerms{position:fixed;inset:0;z-index:210;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#dhPerms.on{display:flex}
+#dhPerms .pp{width:min(480px,calc(100vw - 48px));background:#1c1c1e;border-radius:24px;padding:24px;color:#f3eee9;font:400 16px/24px Urbanist,system-ui,sans-serif;box-shadow:0 24px 64px rgba(0,0,0,.5)}
+#dhPerms h2{margin:0;font:600 20px/28px Urbanist,system-ui,sans-serif}
+#dhPerms .sub{margin:4px 0 16px;color:#a39c96;font-size:14px;line-height:20px}
+#dhPerms ul{list-style:none;margin:0;padding:0}
+#dhPerms li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:16px 0;border-top:1px solid rgba(255,255,255,.1)}
+#dhPerms li b{font-weight:600}
+#dhPerms li small{grid-column:1;color:#a39c96;font-size:14px;line-height:20px}
+#dhPerms li span{grid-row:1/3;grid-column:2;align-self:center;height:32px;padding:0 12px;border-radius:16px;display:inline-flex;align-items:center;gap:8px;font-size:14px;line-height:20px;background:rgba(255,255,255,.07)}
+#dhPerms li span::before{content:"";width:8px;height:8px;border-radius:50%;background:#7d7570}
+#dhPerms li span.ok::before{background:#3ccf7a}#dhPerms li span.no::before{background:#ff5a4d}#dhPerms li span.wait::before{background:#e8b34b}
+#dhPerms .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#dhPerms button{height:40px;padding:0 20px;border:0;border-radius:20px;font:600 14px/20px Urbanist,system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.09);color:#f3eee9}
+#dhPerms button.pri{background:#f3eee9;color:#141110}
+#dhPerms button:focus-visible{outline:2px solid #f3eee9;outline-offset:2px}
+#permBtn svg{width:24px;height:24px}`;document.head.appendChild(st);
+  const box=document.createElement('div');box.id='dhPerms';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','App permissions');
+  box.innerHTML='<div class="pp"><h2>App permissions</h2><p class="sub">What Desk Hub may do on this Mac. Change any of them in Permissions.</p><ul></ul><div class="row"><button class="cls">Close</button><button class="pri mng">Change permissions</button></div></div>';
+  document.body.appendChild(box);
+  const render=async()=>{const all=await desktop.permissions.state().catch(()=>({}));const ul=box.querySelector('ul');ul.textContent='';
+    for(const [k,t,d] of PERMS){const [txt,cls]=LABEL[all[k]]||LABEL.unavailable;const li=document.createElement('li');
+      li.innerHTML='<b></b><small></small><span></span>';li.children[0].textContent=t;li.children[1].textContent=d;li.children[2].textContent=txt;li.children[2].className=cls;ul.appendChild(li);}};
+  const showPerms=async()=>{await render();box.classList.add('on');box.querySelector('.mng').focus();};
+  const hidePerms=()=>box.classList.remove('on');
+  box.querySelector('.cls').onclick=hidePerms;box.addEventListener('click',e=>{if(e.target===box)hidePerms();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))hidePerms();});
+  box.querySelector('.mng').onclick=async()=>{await desktop.permissions.manage().catch(()=>{});await render();
+    if((await desktop.permissions.state('full-access').catch(()=>''))==='granted'&&!NET.ready)goNet();};
+  NET.showPerms=showPerms;
+  // header button (shield) next to the other icon buttons
+  const hr=document.querySelector('.hright');if(hr){const b=document.createElement('button');b.className='hbtn';b.id='permBtn';b.setAttribute('aria-label','App permissions');b.title='App permissions';
+    b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.5c0 4.2 2.9 7.9 7 9.5 4.1-1.6 7-5.3 7-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>';
+    b.onclick=showPerms;hr.appendChild(b);}
+  // Mac menu bar: Playback + View → App permissions
+  desktop.Menu.setApplicationMenu([{role:'editMenu'},
+    {label:'Playback',submenu:[{label:'Play / Pause  (Space)',click:toggle}]},
+    {label:'View',submenu:[{label:'App permissions…',accelerator:'CmdOrCtrl+Shift+,',click:showPerms}]}]).catch(()=>{});
 })();
 })();
 </script>
