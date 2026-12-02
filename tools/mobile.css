@@ -136,3 +136,87 @@ body.phone #mArt .logo b{width:46%;aspect-ratio:1;border-radius:22%;background:#
 body.phone #mArt.haslogo .logo{opacity:1}
 body.phone #mArt.haslogo .disc{opacity:0}
 body.phone #mArt.has .logo{opacity:0}
+
+/* =====================================================================
+   PLAYER REVIEW (design-principles + 8-pt grid + pill optics +
+   no-card-backgrounds + nested radius). Phone only. Tokens first.
+   ===================================================================== */
+body.phone{
+  --space-4:4px;--space-8:8px;--space-12:12px;--space-16:16px;--space-24:24px;--space-32:32px;--space-40:40px;--space-48:48px;
+  --page-margin:24px;
+  --radius-media:16px;--radius-sheet:24px;--radius-logo:16px;--radius-tile:16px;
+  --size-icon:24px;--size-control:48px;--size-play:64px;--size-cta:56px;
+  --color-bg:#0c0c0d;--color-surface:#1c1c1e;--color-surface-2:#2a2a2c;--color-sheet:#151516;
+  --color-text:#f3eee9;--color-text-muted:#a39c96;--color-on-light:#141110;--color-line:rgba(255,255,255,.10);
+  --color-live:#ff6a3d;
+  --cta:var(--size-cta);
+}
+/* page frame: 24px margins */
+body.phone .app{padding:calc(env(safe-area-inset-top) + var(--space-16)) var(--page-margin) 0}
+/* header: clock 40/48, date 14/20, actions 48px targets, 8px gaps, 16px between groups */
+body.phone header{gap:var(--space-16)}
+body.phone #clock{font-size:40px;line-height:48px}
+body.phone #date{font-size:14px;line-height:20px;color:var(--color-text-muted)}
+body.phone .hright{gap:var(--space-8)}
+body.phone .hbtn{width:var(--size-control)!important;height:var(--size-control)!important;border-radius:50%;background:var(--color-surface)!important;color:var(--color-text)}
+body.phone .hbtn svg{width:var(--size-icon);height:var(--size-icon)}
+/* On call = status pill (not a button): dot concentric with the rounded end, label side gets curve compensation */
+body.phone #oaBtn{height:var(--size-control)!important;padding:0 20px 0 20px!important;gap:var(--space-12);border-radius:24px;opacity:1!important;
+  background:transparent!important;box-shadow:inset 0 0 0 1px var(--color-line);color:var(--color-text-muted)!important;font-size:12px!important;line-height:16px;letter-spacing:.08em}
+body.phone #oaBtn i{width:8px;height:8px;background:var(--color-text-muted)!important}
+/* media: the artwork carries the shape, nothing boxed around it */
+body.phone .deck{justify-content:center;align-items:center;gap:0;padding-top:0}
+body.phone #mArt{width:max(160px,min(calc(100vw - 2 * var(--page-margin) - 48px),calc(100dvh - 456px),320px));border-radius:var(--radius-media);margin:0;
+  box-shadow:0 16px 40px rgba(0,0,0,.4)}
+body.phone #mArt .logo b{width:48%;border-radius:var(--radius-logo);background-size:76%;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+body.phone #wave{width:192px;height:40px;margin:var(--space-24) auto 0}
+body.phone #songLine{min-height:24px;margin:var(--space-8) auto 0;font-size:14px;line-height:20px}
+/* now playing: title 24/32, artist 16/24 muted, centered 64px play, 24px rhythm */
+body.phone .now{gap:0!important;padding:var(--space-16) 0 0!important}
+body.phone .np-title{font-size:24px!important;line-height:32px!important;font-weight:500}
+body.phone .np-artist{font-size:16px!important;line-height:24px;color:var(--color-text-muted)!important;margin-top:var(--space-4);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.phone .now .ctrls{margin-top:var(--space-24);gap:0}
+body.phone .cbtn.big{width:var(--size-play)!important;height:var(--size-play)!important;background:var(--color-text)!important;color:var(--color-on-light)}
+body.phone .cbtn.big svg{width:var(--size-icon);height:var(--size-icon)}
+body.phone #likeBtn{width:var(--size-control);height:var(--size-control);margin:-12px -12px -12px 0}
+/* bottom CTA: full-width pill, 56px, centered icon + label, optical gap (pill rule 3: max(py16, 24-(24-11.5)/2) ≈ 18) */
+body.phone #mPick{left:var(--page-margin)!important;right:var(--page-margin)!important;bottom:calc(var(--space-24) + env(safe-area-inset-bottom))!important;
+  height:var(--size-cta)!important;border-radius:28px!important;gap:18px!important;padding:0 24px;font-size:16px!important;line-height:24px;font-weight:600}
+body.phone #mPick svg{width:var(--size-icon);height:var(--size-icon)}
+body.phone #mPick.sec{background:var(--color-surface)!important;color:var(--color-text)!important}
+body.phone main{padding-bottom:calc(var(--size-cta) + var(--space-48) + env(safe-area-inset-bottom))!important}
+body.phone .toast{bottom:calc(var(--size-cta) + var(--space-40) + env(safe-area-inset-bottom))!important}
+
+/* ---------- stations sheet ---------- */
+body.phone aside{border-radius:var(--radius-sheet) var(--radius-sheet) 0 0!important;background:var(--color-sheet)!important}
+body.phone aside .grab{padding:var(--space-8) var(--page-margin) var(--space-16)!important;background:var(--color-sheet)!important}
+body.phone aside .grab i{width:40px;height:4px;border-radius:2px;margin:0 auto var(--space-16)!important}
+body.phone aside .grab .gl{padding:0!important}
+body.phone aside .grab #gTitle{font-size:20px!important;line-height:28px}
+/* label-only pill: 40px (py 8, lh 24), sides px16 + curve 20·(1−π/4)≈4 → 20 */
+body.phone #gAdd{height:40px!important;padding:0 20px!important;border-radius:20px!important;font-size:16px!important;line-height:24px}
+body.phone #moodBar{top:96px!important;padding:0 var(--page-margin)!important;gap:var(--space-24)!important;background:var(--color-sheet)!important;border-bottom:1px solid var(--color-line)!important}
+body.phone #moodBar .mchip{height:var(--size-control)!important;font-size:16px!important;line-height:24px;padding:0!important;gap:var(--space-4)}
+body.phone #moodBar .mchip small{font-size:12px;line-height:16px}
+/* station grid: no card backgrounds, the image carries the shape, 16px column gap, 24px row gap */
+body.phone aside .crate{padding:var(--space-24) var(--page-margin) var(--space-8)!important;column-gap:var(--space-16)!important;row-gap:var(--space-24)!important;grid-auto-rows:auto!important}
+body.phone aside .crate>.sleeve{height:auto!important;min-height:0;padding:0!important;gap:0;justify-content:flex-start!important;border-radius:var(--radius-tile)}
+body.phone aside .crate>.sleeve .chipc{width:48px;height:48px}
+body.phone aside .crate>.sleeve .chipc.img{width:48px;height:48px;border-radius:12px}
+body.phone aside .crate>.sleeve span{margin-top:var(--space-12)!important;font-size:16px!important;line-height:20px}
+body.phone aside .crate>.sleeve em{font-size:12px!important;line-height:16px;margin-top:var(--space-4)!important;color:var(--color-text-muted)}
+/* selected state: outline on the image instead of a box */
+body.phone aside .crate>.sleeve.cur{background:transparent!important}
+body.phone aside .crate>.sleeve.cur .chipc{box-shadow:0 0 0 2px var(--color-sheet),0 0 0 4px var(--color-text)}
+body.phone aside .crate>.sleeve:active .chipc{transform:scale(.94)}
+body.phone aside .crate>.sleeve .chipc{transition:transform .15s ease-out}
+
+/* ---------- accessibility ---------- */
+body.phone :is(button,[role=button]):focus-visible{outline:2px solid var(--color-text);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  body.phone #mArt.playing .disc,#mPtr.spin i{animation:none}
+  body.phone aside,body.phone .app,body.phone #mPick,#mBreath{transition:none!important}
+}
+body.phone aside .crate>.sleeve{overflow:visible!important}
+body.phone.no-cur #wave,body.phone.no-cur #songLine{visibility:hidden}
