@@ -1,6 +1,6 @@
 {
-  "name": "Desk Hub",
-  "short_name": "Desk Hub",
+  "name": "Groove",
+  "short_name": "Groove",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

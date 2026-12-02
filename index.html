@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Desk Hub">
+<meta name="apple-mobile-web-app-title" content="Groove">
 <meta name="theme-color" content="#121010">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Desk Hub</title>
+<title>Groove</title>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -814,6 +814,158 @@ body.phone :is(button,[role=button]):focus-visible{outline:2px solid var(--color
 }
 body.phone aside .crate>.sleeve{overflow:visible!important}
 body.phone.no-cur #wave,body.phone.no-cur #songLine{visibility:hidden}
+
+/* =====================================================================
+   GROOVE · DESIGN RULES LAYER (iPad / Mac + overlays on every size)
+   design-principles · 8-point-grid · pill-button-optics ·
+   no-card-backgrounds · nested-corner-radius
+   ===================================================================== */
+:root{
+  --space-4:4px;--space-8:8px;--space-12:12px;--space-16:16px;--space-24:24px;--space-32:32px;--space-40:40px;--space-48:48px;--space-64:64px;
+  --size-icon:24px;--size-control:48px;--size-btn-sm:32px;--size-btn:40px;--size-play:64px;
+  --radius-panel:24px;     /* timer panel, sheets, dialogs */
+  --radius-inner:12px;     /* R24 with a 24px gap → half-radius floor (nested-corner-radius) */
+  --radius-media:16px;--radius-thumb:8px;
+  --color-bg:#0c0c0d;--color-surface:#1c1c1e;--color-surface-2:#262628;--color-text:#f3eee9;--color-text-muted:#a39c96;
+  --color-on-light:#141110;--color-line:rgba(255,255,255,.10);--color-live:#ff6a3d;--color-love:#ef6f6c;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+}
+
+/* ---------- page frame: tablet margins 32, gutter 24 ---------- */
+body:not(.phone) .app{padding:var(--space-24) var(--space-32) var(--space-24)!important;column-gap:var(--space-24)!important;row-gap:var(--space-16)!important}
+
+/* ---------- header: clock 56/64, date 14/20, 48px controls, 8px gaps ---------- */
+body:not(.phone) header{min-height:64px;align-items:center}
+body:not(.phone) #clock{font-size:56px!important;line-height:64px!important}
+body:not(.phone) #date{font-size:14px;line-height:20px;color:var(--color-text-muted)}
+body:not(.phone) .hright{gap:var(--space-8)!important;align-items:center}
+body:not(.phone) .hbtn{width:var(--size-control)!important;height:var(--size-control)!important;border-radius:50%;background:var(--color-surface)!important;color:var(--color-text)!important;border:0!important}
+body:not(.phone) .hbtn svg{width:var(--size-icon)!important;height:var(--size-icon)!important}
+/* On call pill (48): dot box 16 concentric with the rounded end (py 16 → icon side 16),
+   label side px16 + 24·(1−π/4)≈5 → 21, optical gap max(16, 16−(16−9)/2) ≈ 12 for an 8px dot */
+body:not(.phone) #oaBtn{height:var(--size-control)!important;padding:0 21px 0 16px!important;gap:var(--space-12)!important;border-radius:24px!important;
+  background:var(--color-surface)!important;border:0!important;font-size:12px!important;line-height:16px!important;letter-spacing:.08em}
+body:not(.phone) #oaBtn i{width:8px;height:8px;margin:0 4px}
+
+/* ---------- now playing: title 32/40, artist 16/24, play 64, secondary 48 ---------- */
+body:not(.phone) .np-title{font-size:32px!important;line-height:40px!important}
+body:not(.phone) .np-artist{font-size:16px!important;line-height:24px!important;color:var(--color-text-muted)!important;margin-top:var(--space-4)}
+body:not(.phone) #play{width:var(--size-play)!important;height:var(--size-play)!important}
+body:not(.phone) #play svg{width:var(--size-icon);height:var(--size-icon)}
+body:not(.phone) #soloBtn{width:var(--size-control)!important;height:var(--size-control)!important;background:var(--color-surface)!important;border:0!important}
+body:not(.phone) .now .ctrls{gap:var(--space-16)!important;align-items:center}
+body:not(.phone) .now{padding:0!important}
+body:not(.phone) #likeBtn{width:40px!important;height:40px!important;margin-top:0!important}
+body:not(.phone) #wave{width:192px!important;height:40px!important}
+body:not(.phone) #songLine{font-size:14px;line-height:20px}
+
+/* ---------- right column ---------- */
+body:not(.phone) aside{gap:var(--space-24)!important;padding:0!important}
+/* stations / records: no card background — the column itself is the group */
+body:not(.phone) aside>.card:not(.grow){background:none!important;box-shadow:none!important;border:0!important;padding:0!important;border-radius:0!important}
+body:not(.phone) aside>.card:not(.grow) h3{display:flex;align-items:center;justify-content:space-between;margin:0 0 var(--space-8)!important;min-height:40px}
+body:not(.phone) #crateTitle{font-size:16px!important;line-height:24px!important;font-weight:600!important;color:var(--color-text)!important;letter-spacing:0!important;text-transform:none!important}
+/* label-only pill 40: px16 + 20·(1−π/4)≈4 → 20 each side */
+body:not(.phone) #crateAdd{height:var(--size-btn)!important;padding:0 20px!important;border-radius:20px!important;font-size:14px!important;line-height:20px!important;font-weight:600}
+/* mood tabs, same component as on the phone */
+body:not(.phone) #moodBar{gap:var(--space-24)!important;margin:0 0 var(--space-16)!important;padding:0!important;border-bottom:1px solid var(--color-line)}
+body:not(.phone) #moodBar .mchip{height:var(--size-btn)!important;padding:0 0 2px!important;border-radius:0!important;background:none!important;border:0!important;border-bottom:2px solid transparent!important;
+  color:var(--color-text-muted)!important;font-size:14px!important;line-height:20px;gap:var(--space-4)}
+body:not(.phone) #moodBar .mchip.on{color:var(--color-text)!important;border-bottom-color:var(--color-text)!important}
+body:not(.phone) #moodBar .mchip small{font-size:12px;line-height:16px}
+body:not(.phone) #moodBar .mchip.add{color:var(--color-text-muted)!important}
+/* tiles: image carries the shape, text sits under it, 16 col / 24 row gaps */
+body:not(.phone) .crate{column-gap:var(--space-16)!important;row-gap:var(--space-24)!important;grid-auto-rows:auto!important}
+body:not(.phone) .crate>.sleeve{height:auto!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;justify-content:flex-start!important;border-radius:var(--radius-media)}
+body:not(.phone) .crate>.sleeve .chipc{width:40px!important;height:40px!important;transition:transform .15s var(--ease-out)}
+body:not(.phone) .crate>.sleeve .chipc.img{border-radius:10px!important}
+body:not(.phone) .crate>.sleeve.recd .chipc{width:64px!important;height:64px!important;border-radius:var(--radius-thumb)!important}
+body:not(.phone) .crate>.sleeve span{margin-top:var(--space-12)!important;font-size:14px!important;line-height:20px!important}
+body:not(.phone) .crate>.sleeve em{margin-top:var(--space-4)!important;font-size:12px!important;line-height:16px!important;color:var(--color-text-muted)}
+body:not(.phone) .crate>.sleeve.wish em{color:#ffb59c}
+body:not(.phone) .crate>.sleeve.cur .chipc{box-shadow:0 0 0 2px var(--color-bg),0 0 0 4px var(--color-text)}
+body:not(.phone) .crate>.sleeve:hover .chipc{transform:scale(1.04)}
+body:not(.phone) .crate>.sleeve:active .chipc{transform:scale(.94)}
+body:not(.phone) .crate>.sleeve.add{min-height:104px;border:1px dashed var(--color-line)!important;border-radius:var(--radius-media)!important;justify-content:center!important;align-items:center}
+/* timer panel: a real control group, keeps its surface. R24, padding 24 → inner radius 12 */
+body:not(.phone) aside>.card.grow{border-radius:var(--radius-panel)!important;padding:var(--space-24)!important}
+body:not(.phone) #lenChips{gap:var(--space-8)!important}
+body:not(.phone) #lenChips .chip{height:var(--size-btn-sm)!important;min-width:48px;padding:0 12px!important;border-radius:16px!important;font-size:14px!important;line-height:20px}
+body:not(.phone) .ring .t b{font-size:48px!important;line-height:56px!important}
+body:not(.phone) .ring .t small{font-size:12px!important;line-height:16px!important}
+body:not(.phone) #tStart,body:not(.phone) #tReset{height:var(--size-btn)!important;padding:0 20px!important;border-radius:20px!important;font-size:14px!important;line-height:20px!important}
+body:not(.phone) #endBtn{height:var(--size-control)!important;padding:0 var(--space-16)!important;border-radius:var(--radius-inner)!important;font-size:16px!important;line-height:24px!important}
+body:not(.phone) #endBtn svg{width:var(--size-icon);height:var(--size-icon)}
+
+/* =====================================================================
+   OVERLAYS (all sizes)
+   ===================================================================== */
+.sheet{border-radius:var(--radius-panel)!important;background:var(--color-surface)!important}
+.sh-top{padding:var(--space-24) var(--space-24) var(--space-16)!important;gap:var(--space-16);align-items:center}
+.sh-top h2{font-size:24px!important;line-height:32px!important;font-weight:500!important;margin:0}
+.sh-top button,#asClose,#hClose,#shClose{width:var(--size-btn)!important;height:var(--size-btn)!important;border-radius:50%!important;border:0!important;background:var(--color-surface-2)!important;color:var(--color-text)!important;font-size:20px;line-height:1}
+.sh-head{padding:0 var(--space-24) var(--space-16)!important;gap:var(--space-8)}
+.tabs{gap:var(--space-8)!important}
+.tabs .chip{height:var(--size-btn)!important;padding:0 20px!important;border-radius:20px!important;font-size:14px!important;line-height:20px!important}
+.chip:focus-visible,.hbtn:focus-visible,#oaBtn:focus-visible,.sleeve:focus-visible,.cbtn:focus-visible,.sheet button:focus-visible,.endday:focus-visible{outline:2px solid var(--color-text)!important;outline-offset:2px}
+/* recent / favourites rows: no row boxes; cover 48 r8, title 16/24, meta 14/20, link pills 24 */
+#hList{padding:0 var(--space-24) var(--space-24)!important}
+.hrow{grid-template-columns:48px 1fr auto!important;gap:var(--space-16)!important;padding:var(--space-12) 0!important;border-radius:0!important;background:none!important;border-bottom:1px solid var(--color-line)}
+.hrow:last-child{border-bottom:0}
+.hrow .cv{width:48px!important;height:48px!important;border-radius:var(--radius-thumb)!important}
+.hrow .t{font-size:16px!important;line-height:24px!important}
+.hrow .a{font-size:14px!important;line-height:20px!important;margin-top:0!important;color:var(--color-text-muted)}
+.hrow .links{display:flex;flex-wrap:wrap;gap:var(--space-8);margin-top:var(--space-8)!important;font-size:12px!important;line-height:16px!important}
+.hrow .links a{height:24px;display:inline-flex;align-items:center;padding:0 10px;border-radius:12px;background:var(--color-surface-2);text-decoration:none}
+.hrow .links a.yt{padding:0 10px 0 8px!important;gap:4px!important;border-radius:12px!important}
+.hrow .hv{width:var(--size-control)!important;height:var(--size-control)!important;display:grid;place-items:center}
+/* add station */
+.sh-search input,#q{height:var(--size-control)!important;padding:0 var(--space-16)!important;border-radius:var(--radius-inner)!important;font-size:16px!important;line-height:24px!important;background:var(--color-surface-2)!important;border:0!important}
+#grOnly{height:var(--size-btn)!important;padding:0 20px!important;border-radius:20px!important;font-size:14px!important;line-height:20px!important;white-space:nowrap}
+.sh-sub{font-size:14px!important;line-height:20px!important;color:var(--color-text-muted)!important}
+.res{min-height:56px;padding:var(--space-8) var(--space-24)!important;gap:var(--space-16)!important;border-radius:0!important}
+.res .fav{width:40px!important;height:40px!important;border-radius:var(--radius-thumb)!important}
+/* alarms */
+.as-body{padding:var(--space-24)!important;gap:var(--space-16)!important}
+.as-mic{width:96px!important;height:96px!important}
+.as-mic svg{width:40px!important;height:40px!important}
+.as-hint{font-size:16px!important;line-height:24px!important;min-height:48px!important}
+.as-hint span{font-size:14px!important;line-height:20px}
+.as-quick .chip,.as-at .chip,#asSet{height:var(--size-btn)!important;padding:0 16px!important;border-radius:20px!important;font-size:14px!important;line-height:20px!important}
+.as-at input{height:var(--size-btn)!important;padding:0 var(--space-12)!important;border-radius:var(--radius-inner)!important;background:var(--color-surface-2)!important}
+.as-row{min-height:56px;padding:0 var(--space-8) 0 var(--space-16)!important;border-radius:var(--radius-inner)!important;background:var(--color-surface-2)!important;gap:var(--space-16)!important}
+.as-row b{font-size:24px!important;line-height:32px!important}
+.as-row span{font-size:14px!important;line-height:20px!important}
+.as-row button{width:var(--size-btn)!important;height:var(--size-btn)!important}
+.as-empty{font-size:14px!important;line-height:20px!important;color:var(--color-text-muted)!important}
+/* breathe + on call + end of day buttons */
+#bStart,#oaEnd,#eodClose,#afStop,#afSnooze{height:var(--size-control)!important;padding:0 24px!important;border-radius:24px!important;font-size:16px!important;line-height:24px!important}
+#mBreath .x{width:var(--size-control)!important;height:var(--size-control)!important}
+#mBreath h2{font-size:40px!important;line-height:48px!important}
+#mBreath>p{font-size:16px!important;line-height:24px!important}
+/* toast */
+.toast{border-radius:24px!important;padding:var(--space-12) var(--space-24)!important;font-size:14px!important;line-height:20px!important;background:var(--color-surface-2)!important}
+
+@media (prefers-reduced-motion:reduce){
+  .crate>.sleeve .chipc,.sheet,#mBreath,#alarmSheet,#hist,#sheet{transition:none!important}
+  #orb,.as-mic.rec{animation:none!important}
+}
+/* right column fits the screen: stations scroll, timer panel stays whole */
+body:not(.phone) aside{display:flex!important;flex-direction:column!important;min-height:0;overflow:hidden}
+@media (orientation:portrait){body:not(.phone) main{grid-template-rows:minmax(0,1fr) 448px!important}body:not(.phone) aside{flex-direction:row!important;flex-wrap:nowrap!important;gap:var(--space-24)!important;height:448px}body:not(.phone) aside>.card:not(.grow){flex:1 1 0!important;min-width:0}body:not(.phone) aside>.card.grow{flex:0 0 344px!important;min-height:0!important}}
+body:not(.phone) aside>.card:not(.grow){flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+body:not(.phone) aside .crate{flex:1 1 auto;min-height:0;max-height:none!important;overflow-y:auto!important;-webkit-mask-image:none!important;mask-image:none!important;padding:4px 4px var(--space-16)!important;margin:-4px!important;scrollbar-width:none}
+body:not(.phone) aside .crate::-webkit-scrollbar{display:none}
+body:not(.phone) aside>.card.grow{flex:none!important}
+/* timer panel rhythm: 16 between groups, ring 176 (160 on short screens) */
+body:not(.phone) .panel{gap:var(--space-16)!important}
+body:not(.phone) .ring{width:176px!important;height:176px!important}
+body:not(.phone) aside>.card.grow{display:flex;flex-direction:column;gap:var(--space-16)}
+@media (max-height:860px){body:not(.phone) .ring{width:160px!important;height:160px!important}body:not(.phone) .ring .t b{font-size:40px!important;line-height:48px!important}}
+body:not(.phone) aside>.card:not(.grow){min-height:240px!important}
+body:not(.phone) aside .crate{grid-auto-rows:max-content!important;align-content:start}
+body:not(.phone) .crate>.sleeve{min-height:max-content!important;flex:none}
+body:not(.phone) aside>.card:not(.grow)>h3,body:not(.phone) #moodBar{flex:none!important}
 </style>
 </head>
 <body class="chill">
@@ -866,7 +1018,7 @@ body.phone.no-cur #wave,body.phone.no-cur #songLine{visibility:hidden}
             <circle cx="30" cy="70" r="4" fill="#bdb6ae"/>
             <g transform="translate(30 330) rotate(-18)"><rect x="-11" y="-6" width="22" height="46" rx="4" fill="#1e1c1a" stroke="#56504a"/><rect x="-3" y="34" width="6" height="8" fill="#c9a86a"/></g>
           </svg>
-          <div class="brand">Desk Hub</div>
+          <div class="brand">Groove</div>
           <div class="rpm"><span class="led" id="led"></span>33⅓ RPM</div>
         </div>
       </div>
@@ -1052,7 +1204,7 @@ async function loadTrack(i){if(!cur||!cur.record||!cur.tracks.length)return fals
 async function trackStep(d){if(!cur||!cur.record)return step(d);const wasPlaying=playing;if(await loadTrack(trackIdx+d)){if(wasPlaying){audio.play().catch(()=>{});}pollMeta();mediaSession();}}
 function emptyLabel(){if(cur)return;const ph=document.body.classList.contains('phone'),r=view==='radio';
   $('#npTitle').textContent=r?'Pick a radio station':'Pick a record';
-  $('#npArtist').textContent=r?(ph?'Open Stations below and tap one':'Tap a station on the right'):(ph?'Tap the cover, or pick a record below':'Tap the vinyl or a record on the right');}
+  $('#npArtist').textContent=r?(ph?'Open Stations below and tap one':'Tap a station to start'):(ph?'Tap the cover, or pick a record below':'Tap the vinyl or pick a record');}
 function setView(v){view=v;store.set('view',v);document.body.classList.toggle('radio-view',v==='radio');renderCrate();emptyLabel();}
 /* ---------- Moods: your own groups for stations (replaces the Focus/Chill toggle) ---------- */
 function moods(){return store.get('moods',['Focus','Chill'])}

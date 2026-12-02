@@ -1,4 +1,4 @@
-// Desk Hub — realistic 3D direct-drive turntable (original design)
+// Groove — realistic 3D direct-drive turntable (original design)
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
@@ -144,7 +144,7 @@ function drawLabel() {
     x.font = `600 26px Manrope, Helvetica, sans-serif`; x.fillStyle = 'rgba(255,248,236,.55)';
     x.fillText('33⅓', R - N * .31, R); x.fillText('LIVE', R + N * .31, R);
     // curved rim text
-    curved(x, 'DESK HUB · STEREO · HIGH FIDELITY · DESK HUB · STEREO · HIGH FIDELITY ·', R, R, R * .8, 22);
+    curved(x, 'GROOVE · STEREO · HIGH FIDELITY · GROOVE · STEREO · HIGH FIDELITY ·', R, R, R * .8, 22);
   }
   x.restore();
   // center hole shadow
@@ -375,7 +375,7 @@ function buildDeck() {
   const lampLens = mesh(new THREE.CircleGeometry(.5, 24), M.ledOff); lampLens.rotation.y = Math.PI * .72; lampLens.position.set(-20.3 + .5, TOP + 3.2, -15.2 + .25); deck.add(lampLens);
   targetLamp.userData.lens = lampLens;
   // brand-free model plate
-  addPrint(deck, 'DESK HUB  ·  DIRECT DRIVE', 21.4, 16.7, 20, 'right');
+  addPrint(deck, 'GROOVE  ·  DIRECT DRIVE', 21.4, 16.7, 20, 'right');
   return deck;
 }
 

@@ -1,5 +1,5 @@
 <script>
-/* ===== Desk Hub · Mac app bridge =====
+/* ===== Groove · Mac app bridge =====
    Runs first. On GitHub Pages (no window.claude) it does nothing.
    Inside the installed Claude desktop app it:
    - sets the app icon, window chrome, a menu-bar item and a global play/pause shortcut;
@@ -18,7 +18,7 @@ const q=s=>"'"+String(s).replace(/'/g,"'\\''")+"'";
 let D=null,readyRes;const ready=new Promise(r=>readyRes=r);
 
 /* ---------- JSON ---------- */
-async function json(url){await ready;const r=await D.childProcess.exec(`curl -sL --compressed --max-time 12 -A 'DeskHub/1.0' ${q(url)}`,{timeout:15000});
+async function json(url){await ready;const r=await D.childProcess.exec(`curl -sL --compressed --max-time 12 -A 'Groove/1.0' ${q(url)}`,{timeout:15000});
   if(r.code!==0)throw new Error('curl '+r.code);return JSON.parse(r.stdout);}
 /* fetch() look-alike for the page's own helpers */
 NET.fetch=async(url)=>{try{const d=await json(url);return{ok:true,status:200,json:async()=>d}}catch(e){return{ok:false,status:0,json:async()=>{throw e}}}};
@@ -27,7 +27,7 @@ NET.fetch=async(url)=>{try{const d=await json(url);return{ok:true,status:200,jso
 const imgCache=new Map();
 function dataURL(url){if(imgCache.has(url))return imgCache.get(url);
   const p=(async()=>{await ready;const f='/tmp/deskhub_'+Math.random().toString(36).slice(2);
-    const r=await D.childProcess.exec(`ct=$(curl -sL --max-time 12 -A 'DeskHub/1.0' -o ${f} -w '%{content_type}' ${q(url)}); echo "$ct"; base64 -i ${f}; rm -f ${f}`,{timeout:15000});
+    const r=await D.childProcess.exec(`ct=$(curl -sL --max-time 12 -A 'Groove/1.0' -o ${f} -w '%{content_type}' ${q(url)}); echo "$ct"; base64 -i ${f}; rm -f ${f}`,{timeout:15000});
     const nl=r.stdout.indexOf('\n');const ct=(r.stdout.slice(0,nl).split(';')[0]||'image/png').trim();const b=r.stdout.slice(nl+1).replace(/\s+/g,'');
     if(!b)throw new Error('empty');return `data:${ct.startsWith('image/')?ct:'image/png'};base64,${b}`;})();
   imgCache.set(url,p);p.catch(()=>imgCache.delete(url));return p;}
@@ -41,7 +41,7 @@ function streamSrc(url){stopStream();const ms=new MediaSource();curMS=ms;const b
     let sb=null,pend='',queue=[],mime=null;
     const feed=()=>{if(!sb||sb.updating||!queue.length)return;try{sb.appendBuffer(queue.shift())}catch(e){/* QuotaExceeded: trim and retry */trim(true)}};
     const trim=(force)=>{const a=document.querySelector('audio')||window.__deskAudio;if(!sb||sb.updating)return;try{const t=(a&&a.currentTime)||0;if(sb.buffered.length&&(force||t-sb.buffered.start(0)>60))sb.remove(0,Math.max(0,t-20))}catch(e){}};
-    const p=D.childProcess.spawn('/bin/sh',['-c',`curl -sN -L --max-time 0 -A 'DeskHub/1.0' ${q(url)} | base64 -b 1024`]);curProc=p;
+    const p=D.childProcess.spawn('/bin/sh',['-c',`curl -sN -L --max-time 0 -A 'Groove/1.0' ${q(url)} | base64 -b 1024`]);curProc=p;
     p.stdout.on('data',chunk=>{if(curMS!==ms)return;pend+=chunk.replace(/\s+/g,'');const n=pend.length-(pend.length%4);if(!n)return;
       const bin=atob(pend.slice(0,n));pend=pend.slice(n);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
       if(!sb){const adts=u8[0]===0xFF&&(u8[1]&0xF6)===0xF0;mime=adts?'audio/aac':'audio/mpeg';
@@ -97,8 +97,8 @@ function banner(text,btn,onClick){const b=document.createElement('div');b.id='dh
   if(!desktop)return;
   if(!desktop.window||!desktop.permissions){ // not inside the app: offer the install
     const st=await desktop.install.state().catch(()=>'unavailable');
-    if(st==='available')banner('Desk Hub runs best as a Mac app','Install as app',async b=>{const r=await desktop.install.request().catch(()=>'failed');if(r==='installed')b.remove();});
-    else if(st==='installed'&&desktop.install.open)banner('Desk Hub is installed','Open app',b=>desktop.install.open().then(()=>b.remove()).catch(()=>{}));
+    if(st==='available')banner('Groove runs best as a Mac app','Install as app',async b=>{const r=await desktop.install.request().catch(()=>'failed');if(r==='installed')b.remove();});
+    else if(st==='installed'&&desktop.install.open)banner('Groove is installed','Open app',b=>desktop.install.open().then(()=>b.remove()).catch(()=>{}));
     return;}
   document.documentElement.classList.add('in-app');
   desktop.app.dock.setIcon(drawIcon()).catch(()=>{});
@@ -110,7 +110,7 @@ function banner(text,btn,onClick){const b=document.createElement('div');b.id='dh
   else if(s==='denied')banner('Radio needs internet access','Permissions',()=>desktop.permissions.manage().catch(()=>{}));
   // menu bar item + global shortcut (each asks once; the app works without them)
   const toggle=()=>{try{window.hub&&window.hub.toggle()}catch(e){}};
-  desktop.tray.set({icon:trayIcon(),toolTip:'Play / pause',menu:[{label:'Play / pause',click:toggle},{label:'Show Desk Hub',click:()=>desktop.window.show()}]}).catch(()=>{});
+  desktop.tray.set({icon:trayIcon(),toolTip:'Play / pause',menu:[{label:'Play / pause',click:toggle},{label:'Show Groove',click:()=>desktop.window.show()}]}).catch(()=>{});
   desktop.globalShortcut.register('Alt+Shift+P',toggle).catch(()=>{});
   NET.notify=t=>desktop.notification.show({body:String(t).slice(0,300)}).catch(()=>{});
   /* ---------- App permissions panel ---------- */
@@ -139,7 +139,7 @@ function banner(text,btn,onClick){const b=document.createElement('div');b.id='dh
 #dhPerms button:focus-visible{outline:2px solid #f3eee9;outline-offset:2px}
 #permBtn svg{width:24px;height:24px}`;document.head.appendChild(st);
   const box=document.createElement('div');box.id='dhPerms';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','App permissions');
-  box.innerHTML='<div class="pp"><h2>App permissions</h2><p class="sub">What Desk Hub may do on this Mac. Change any of them in Permissions.</p><ul></ul><div class="row"><button class="cls">Close</button><button class="pri mng">Change permissions</button></div></div>';
+  box.innerHTML='<div class="pp"><h2>App permissions</h2><p class="sub">What Groove may do on this Mac. Change any of them in Permissions.</p><ul></ul><div class="row"><button class="cls">Close</button><button class="pri mng">Change permissions</button></div></div>';
   document.body.appendChild(box);
   const render=async()=>{const all=await desktop.permissions.state().catch(()=>({}));const ul=box.querySelector('ul');ul.textContent='';
     for(const [k,t,d] of PERMS){const [txt,cls]=LABEL[all[k]]||LABEL.unavailable;const li=document.createElement('li');
