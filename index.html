@@ -1126,25 +1126,25 @@ function select(s,autoplay,dir){if(s.record&&s.wish){pickFiles(s);toast('Pick th
   const changed=!cur||cur.id!==s.id;if(changed&&cur&&window.tt3d)tt3d.swapRecord(dir||1);cur=s;store.set('station',s.id);
   renderCrate();applyStationLabel();
   if(changed){meta={title:'',artist:'',cover:''};lastKey='';$('#likeBtn').classList.remove('show');setCover('');$('#npTitle').textContent=s.name;$('#npArtist').textContent=s.sub;
-    switching=Date.now();tryIdx=0;if(s.record){trackIdx=0;audio.removeAttribute('src');}else audio.src=s.streams[0];}
+    switching=Date.now();tryIdx=0;if(s.record){trackIdx=0;audio.removeAttribute('src');}else audio.src=window.NET?NET.src(s.streams[0]):s.streams[0];}
   if(autoplay) play(); }
 /* iOS 17+: a 'playback' audio session keeps music going when you leave Safari or lock the screen (and ignores the silent switch) */
 function playbackSession(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
 playbackSession();
 async function play(){playbackSession();if(!cur){const f=crateList().find(x=>!x.wish);if(!f){toast('Add a record first');return;}select(f,false)}
-  if(!audio.getAttribute('src')){tryIdx=0;if(cur.record){if(!(await loadTrack(trackIdx)))return;}else audio.src=cur.streams[0];}
+  if(!audio.getAttribute('src')){tryIdx=0;if(cur.record){if(!(await loadTrack(trackIdx)))return;}else audio.src=window.NET?NET.src(cur.streams[0]):cur.streams[0];}
   setPlayingUI(true);toast('Dropping the needle…',1400);
   const p=audio.play(); if(p&&p.catch) p.catch(err=>{if(err&&err.name==='AbortError')return;setPlayingUI(false);toast('Playback didn’t start ('+(err&&err.name)+')',4000);});
   pollMeta(true);mediaSession();}
 function pause(){userPause=true;setTimeout(()=>userPause=false,400);audio.pause();setPlayingUI(false);
   // drop the live buffer so resume is "live" again
-  setTimeout(()=>{if(!playing&&!(cur&&cur.record)){audio.removeAttribute('src');audio.load();}},400);}
+  setTimeout(()=>{if(!playing&&!(cur&&cur.record)){audio.removeAttribute('src');audio.load();window.NET&&NET.stop();}},400);}
 function toggle(){playing?pause():play()}
 function step(d){const l=crateList();if(!l.length)return;let i=cur?l.findIndex(s=>s.id===cur.id):-1;i=(i+d+l.length)%l.length;select(l[i],true,d)}
 $('#play').onclick=toggle;$('#platter').onclick=toggle;
 audio.addEventListener('error',()=>{if(!playing||!audio.getAttribute('src')||!cur)return;
   const code=audio.error?audio.error.code:'?';
-  if(tryIdx<cur.streams.length-1){tryIdx++;switching=Date.now();audio.src=cur.streams[tryIdx];const p=audio.play();if(p&&p.catch)p.catch(()=>{});return;}
+  if(tryIdx<cur.streams.length-1){tryIdx++;switching=Date.now();audio.src=window.NET?NET.src(cur.streams[tryIdx]):cur.streams[tryIdx];const p=audio.play();if(p&&p.catch)p.catch(()=>{});return;}
   setPlayingUI(false);toast('Station not responding (code '+code+'), try another record',4000)});
 audio.addEventListener('pause',()=>{if(Date.now()-switching<2500||userPause)return;if(playing&&!audio.ended){
   /* paused by the system, not by us: on phones this is almost always an incoming call */
@@ -1163,7 +1163,7 @@ audio.addEventListener('ended',async()=>{if(!cur||!cur.record)return;if(trackIdx
 audio.addEventListener('timeupdate',()=>{if(!cur||!cur.record||!window.tt3d||!tt3d.setProgress)return;const d=audio.duration||0;const f=d?audio.currentTime/d:0;tt3d.setProgress((trackIdx+f)/Math.max(1,cur.tracks.length));});
 
 /* ---------- Now playing metadata ---------- */
-async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json();}
+async function getJSON(u){const r=(window.NET&&NET.ready)?await NET.fetch(u):await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json();}
 async function fetchMeta(s){
   if(s.record){const t=s.tracks[trackIdx];return t?{title:t.title,artist:s.artist,album:s.album,cover:s.img}:null;}
   if(!s.rj) return null;
@@ -1304,7 +1304,7 @@ function closeSheet(){$('#sheet').classList.remove('on');$('#q').blur();}
 $('#shClose').onclick=closeSheet;$('#crateAdd').onclick=()=>view==='records'?pickFiles():openSheet();$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('#grOnly').onclick=()=>{grOnly=!grOnly;$('#grOnly').classList.toggle('on',grOnly);search($('#q').value.trim())};
 $('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>search($('#q').value.trim()),380)});
-async function rbFetch(path){for(const h of RB){try{const r=await fetch(h+path);if(r.ok)return await r.json()}catch(e){}}throw new Error('rb');}
+async function rbFetch(path){for(const h of RB){try{const r=(window.NET&&NET.ready)?await NET.fetch(h+path):await fetch(h+path);if(r.ok)return await r.json()}catch(e){}}throw new Error('rb');}
 async function search(q){const seq=++qSeq;const res=$('#results');res.innerHTML='<div class="empty">Searching…</div>';
   const params=new URLSearchParams({hidebroken:'true',order:'clickcount',reverse:'true',limit:'60'});
   if(q)params.set('name',q);if(grOnly)params.set('countrycode','GR');
