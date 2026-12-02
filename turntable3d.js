@@ -126,9 +126,24 @@ function drawLabel() {
   x.clearRect(0, 0, N, N);
   x.save(); x.beginPath(); x.arc(R, R, R, 0, Math.PI * 2); x.clip();
   if (s.img) {
-    x.drawImage(s.img, 0, 0, N, N);
-    const v = x.createRadialGradient(R, R, R * .55, R, R, R); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.28)');
+    // Printed-label look from the cover: the art becomes a soft colour field (no cropped faces under the
+    // spindle, no stretched or tilted square), with the album and artist printed on it like a real label.
+    const t = canvas(10), tg = t.getContext('2d'), iw = s.img.naturalWidth || s.img.width, ih = s.img.naturalHeight || s.img.height, m = Math.min(iw, ih);
+    tg.drawImage(s.img, (iw - m) / 2, (ih - m) / 2, m, m, 0, 0, 10, 10);          // centre square, tiny = blurred
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(t, -N * .1, -N * .1, N * 1.2, N * 1.2);
+    x.fillStyle = 'rgba(0,0,0,.38)'; x.fillRect(0, 0, N, N);
+    const v = x.createRadialGradient(R * .8, R * .7, R * .1, R, R, R); v.addColorStop(0, 'rgba(255,255,255,.10)'); v.addColorStop(1, 'rgba(0,0,0,.30)');
     x.fillStyle = v; x.fillRect(0, 0, N, N);
+    x.strokeStyle = 'rgba(255,245,230,.22)'; x.lineWidth = 3;
+    [0.93, 0.89].forEach(f => { x.beginPath(); x.arc(R, R, R * f, 0, Math.PI * 2); x.stroke(); });
+    x.fillStyle = 'rgba(255,248,236,.96)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `500 ${fitFont(x, s.name || '', N * .6, 112)}px Fraunces, Georgia, serif`;
+    x.fillText(s.name || '', R, R - N * .2);
+    x.font = `600 34px Manrope, Helvetica, sans-serif`; x.fillStyle = 'rgba(255,248,236,.78)';
+    x.fillText(spaced((s.sub || '').toUpperCase()).slice(0, 60), R, R + N * .2);
+    x.font = `600 26px Manrope, Helvetica, sans-serif`; x.fillStyle = 'rgba(255,248,236,.55)';
+    x.fillText('33⅓', R - N * .31, R); x.fillText('SIDE A', R + N * .31, R);
+    curved(x, 'GROOVE · STEREO · HIGH FIDELITY · GROOVE · STEREO · HIGH FIDELITY ·', R, R, R * .8, 22);
   } else {
     const g = x.createRadialGradient(R * .8, R * .7, R * .1, R, R, R);
     g.addColorStop(0, shade(s.color, 18)); g.addColorStop(1, shade(s.color, -22));
